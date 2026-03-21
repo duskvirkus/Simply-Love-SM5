@@ -14,4 +14,7 @@ return Def.ActorFrame{
 
 	-- numbers (How many Fantastics? How many Misses? etc.)
 	LoadActor("./JudgmentNumbers.lua", ...),
+
+	-- FA+ and EX reference scores (only when a non-default scoring profile is active)
+	LoadActor("./ReferenceScores.lua", ...),
 }

@@ -868,6 +868,44 @@ local Overrides = {
 				if list[3] then SL.Global.ScreenAfter.PlayerOptions3 = "ScreenPlayerOptions2" end
 			end
 		end
+	},
+	-------------------------------------------------------------------------
+	ScoringProfile = {
+		OneChoiceForAllPlayers = true,
+		Choices = function()
+			if not SCORINGPROFILEMAN then return {"Default (FA+)"} end
+			local choices = {}
+			for _, name in ipairs(SCORINGPROFILEMAN:GetProfileNames()) do
+				local display = SCORINGPROFILEMAN:GetProfileDisplayName(name) or name
+				choices[#choices+1] = display
+			end
+			return choices
+		end,
+		Values = function()
+			if not SCORINGPROFILEMAN then return {"default"} end
+			return SCORINGPROFILEMAN:GetProfileNames()
+		end,
+		LoadSelections = function(self, list, pn)
+			local active = SL.Global.ActiveScoringProfile or "default"
+			if not SCORINGPROFILEMAN then list[1] = true; return list end
+			for i, name in ipairs(SCORINGPROFILEMAN:GetProfileNames()) do
+				if name == active then list[i] = true; break end
+			end
+			return list
+		end,
+		SaveSelections = function(self, list, pn)
+			if not SCORINGPROFILEMAN then return end
+			local names = SCORINGPROFILEMAN:GetProfileNames()
+			for i, selected in ipairs(list) do
+				if selected and names[i] then
+					SL.Global.ActiveScoringProfile = names[i]
+					SCORINGPROFILEMAN:SetActiveProfile(names[i])
+					ThemePrefs.Set("ActiveScoringProfile", names[i])
+					break
+				end
+			end
+			MESSAGEMAN:Broadcast("ScoringProfileChanged")
+		end
 	}
 	-------------------------------------------------------------------------
 }

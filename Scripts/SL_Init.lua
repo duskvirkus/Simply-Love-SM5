@@ -166,6 +166,11 @@ local GlobalDefaults = {
 			self.PrevScreenOptionsServiceRow = {}
 		end,
 
+		-- Active scoring profile name (persists across game cycles and restarts).
+		-- Read from ThemePrefs first; fall back to C++ ScoringProfileManager default.
+		-- The C++ manager is synced below after this table is constructed.
+		ActiveScoringProfile = ThemePrefs.Get("ActiveScoringProfile") or (SCORINGPROFILEMAN and SCORINGPROFILEMAN:GetActiveProfileName()) or "default",
+
 		-- These values outside initialize() won't be reset each game cycle,
 		-- but are rather manipulated as needed by the theme.
 		ActiveColorIndex = ThemePrefs.Get("SimplyLoveColor") or 1,
@@ -441,6 +446,24 @@ SL = {
 		Held=1,
 		HitMine=-1
 	},
+	-- Reference dance-point weights used to compute reference scores on the evaluation screen.
+	-- These match the PercentScoreWeight* metrics in the default (FA+) scoring profile.
+	-- Used by CalculateProfileScore() to show FA+ and ITG reference percentages alongside
+	-- a custom profile score when a non-default scoring profile is active.
+	ReferenceWeights = {
+		-- FA+ dance point weights (same as the "default" ScoringProfile).
+		-- W0 and W1 both earn the maximum 5 points.
+		FAPlus = {
+			W0=5, W1=5, W2=4, W3=2, W4=0, W5=-6,
+			Miss=-12, Held=5, LetGo=0, HitMine=-6,
+		},
+		-- ITG EX weights (timing-centric score used by GrooveStats and the EX panel).
+		-- These are the same as SL.ExWeights but stored here for explicit reference.
+		ITG = {
+			W0=3.5, W1=3, W2=2, W3=1, W4=0, W5=0,
+			Miss=0, LetGo=0, Held=1, HitMine=-1,
+		},
+	},
 	-- Fields used to determine whether or not we can connect to the
 	-- GrooveStats services.
 	GrooveStats = {
@@ -511,3 +534,9 @@ function InitializeSimplyLove()
 end
 
 InitializeSimplyLove()
+
+-- Sync the C++ ScoringProfileManager with the persisted profile selection.
+-- This runs once at startup; ScreenSelectMusic also re-applies it as a safety net.
+if SCORINGPROFILEMAN then
+	SCORINGPROFILEMAN:SetActiveProfile(SL.Global.ActiveScoringProfile)
+end

@@ -761,6 +761,47 @@ CalculateExScore = function(player, ex_counts, use_actual_w0_weight)
 end
 
 -- -----------------------------------------------------------------------
+-- Calculate a percentage score using an arbitrary weight table.
+-- This is used on the evaluation screen to compute FA+ and ITG reference
+-- percentages alongside a custom scoring-profile score.
+--
+-- The weights table should have keys matching ex_counts: W0, W1, W2, W3, W4,
+-- W5, Miss, Held, LetGo, HitMine. See SL.ReferenceWeights for pre-defined tables.
+--
+-- Returns the percentage as a float (0–100). Negative results are clamped to 0.
+CalculateProfileScore = function(player, weights)
+	if SL.Global.GameMode == "Casual" then return 0 end
+	local StepsOrTrail = (GAMESTATE:IsCourseMode() and GAMESTATE:GetCurrentTrail(player)) or GAMESTATE:GetCurrentSteps(player)
+	local pn = ToEnumShortString(player)
+
+	local totalSteps = StepsOrTrail:GetRadarValues(player):GetValue("RadarCategory_TapsAndHolds")
+	local totalHolds = StepsOrTrail:GetRadarValues(player):GetValue("RadarCategory_Holds")
+	local totalRolls = StepsOrTrail:GetRadarValues(player):GetValue("RadarCategory_Rolls")
+
+	-- Use the highest positive tap weight as the maximum per-note value
+	local maxTapWeight = math.max(weights["W0"] or 0, weights["W1"] or 0)
+	local holdWeight = math.max(weights["Held"] or 0, 0)
+	local total_possible = totalSteps * maxTapWeight + (totalHolds + totalRolls) * holdWeight
+
+	if total_possible <= 0 then return 0 end
+
+	local counts = SL[pn].Stages.Stats[SL.Global.Stages.PlayedThisGame + 1].ex_counts
+	if counts == nil then return 0 end
+
+	local total_points = 0
+	local keys = { "W0", "W1", "W2", "W3", "W4", "W5", "Miss", "Held", "LetGo", "HitMine" }
+	for key in ivalues(keys) do
+		local value = counts[key]
+		local weight = weights[key]
+		if value ~= nil and weight ~= nil then
+			total_points = total_points + value * weight
+		end
+	end
+
+	return math.max(0, math.floor(total_points / total_possible * 10000) / 100)
+end
+
+-- -----------------------------------------------------------------------
 -- Generates the column mapping in case of any turn mods.
 -- Returns a table containing the column swaps.
 -- Returns nil if we can't compute it

@@ -491,6 +491,11 @@ ValidForGrooveStats = function(player)
 		valid[13] = false
 	end
 
+	-- A non-default scoring profile changes weight calculations and is not tournament legal.
+	-- Scores under a non-default profile must not be submitted to GrooveStats.
+	local usingDefaultProfile = (SL.Global.ActiveScoringProfile == nil or SL.Global.ActiveScoringProfile == "default")
+	valid[14] = Check(usingDefaultProfile, "- Non-default scoring profile active", badSettings)
+
 	-- ------------------------------------------
 	-- return the entire table so that we can let the player know which settings,
 	-- if any, prevented their score from being valid for GrooveStats

@@ -5,6 +5,11 @@ local af = Def.ActorFrame{
 	-- time ScreenGameplay loads, it should have a properly animated entrance.
 	InitCommand=function(self)
 		SL.Global.GameplayReloadCheck = false
+		-- Re-apply the active scoring profile as a safety net in case of a prior
+		-- crash that left an intermediate profile state in memory.
+		if SCORINGPROFILEMAN then
+			SCORINGPROFILEMAN:SetActiveProfile(SL.Global.ActiveScoringProfile)
+		end
 		generateFavoritesForMusicWheel()
 		-- While other SM versions don't need this, Outfox resets the
 		-- the music rate to 1 between songs, but we want to be using
