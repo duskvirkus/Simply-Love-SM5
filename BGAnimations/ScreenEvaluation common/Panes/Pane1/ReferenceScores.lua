@@ -21,28 +21,17 @@ local base_x = is_p1 and -149 or 149
 return Def.ActorFrame{
 	Name="ReferenceScoresContainer"..pn,
 	OnCommand=function(self)
-		-- Position below the main percentage quad (which is at cy-26, height ~60)
-		self:xy(base_x, _screen.cy + 42)
+		-- Position below all judgment rows (tap notes + radar rows end at ~cy+102)
+		self:xy(base_x, _screen.cy + 125)
 	end,
 
 	-- Background quad for reference scores
 	Def.Quad{
 		InitCommand=function(self)
 			self:diffuse(color("#0A1014")):diffusealpha(0.85)
-			self:zoomto(158.5, 46)
+			self:zoomto(158.5, 36)
 			self:horizalign(is_p1 and left or right)
 			self:x(1 * (is_p1 and -1 or 1))
-		end
-	},
-
-	-- "PROFILE / FA+ / EX" header label
-	LoadFont("Common Normal")..{
-		InitCommand=function(self)
-			self:zoom(0.38):horizalign(is_p1 and left or right)
-			self:diffuse(color("#FF8800"))
-			self:x(is_p1 and 3 or 155)
-			self:y(-14)
-			self:settext("SCORING PROFILE")
 		end
 	},
 
@@ -52,7 +41,7 @@ return Def.ActorFrame{
 			self:zoom(0.4):horizalign(left)
 			self:diffuse(color("#888888"))
 			self:x(is_p1 and 3 or -155 + 310)
-			self:y(2)
+			self:y(-8)
 			self:settext("FA+")
 		end
 	},
@@ -62,7 +51,7 @@ return Def.ActorFrame{
 			self:zoom(0.38):horizalign(right)
 			self:diffuse(Color.White)
 			self:x(is_p1 and 152 or 6)
-			self:y(2)
+			self:y(-8)
 			self:settext(("%.2f%%"):format(faplus_pct))
 		end
 	},
@@ -73,7 +62,7 @@ return Def.ActorFrame{
 			self:zoom(0.4):horizalign(left)
 			self:diffuse(color("#888888"))
 			self:x(is_p1 and 3 or -155 + 310)
-			self:y(16)
+			self:y(8)
 			self:settext("EX")
 		end
 	},
@@ -83,7 +72,7 @@ return Def.ActorFrame{
 			self:zoom(0.38):horizalign(right)
 			self:diffuse(SL.JudgmentColors[SL.Global.GameMode][1])
 			self:x(is_p1 and 152 or 6)
-			self:y(16)
+			self:y(8)
 			self:settext(("%.2f%%"):format(ex_pct))
 		end
 	},
