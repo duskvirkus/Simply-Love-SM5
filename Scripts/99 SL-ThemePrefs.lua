@@ -138,6 +138,12 @@ SL_CustomPrefs.Get = function()
 			Values  = { true, false }
 		},
 		-- - - - - - - - - - - - - - - - - - - -
+		-- ActiveScoringProfile saves the selected scoring profile name across restarts.
+		ActiveScoringProfile =
+		{
+			Default = "default",
+		},
+		-- - - - - - - - - - - - - - - - - - - -
 		-- SimplyLoveColor saves the theme color for the next time
 		-- the StepMania application is started.
 		SimplyLoveColor =
